@@ -198,7 +198,8 @@ select:focus{border:2px solid var(--or)}
     <p style="margin:0">Riceverai un'email di riepilogo con le informazioni relative al tuo ordine e le coordinate per effettuare il pagamento.</p>
   </div>
   <div class="card">
-    <div class="tot"><span>Il tuo ordine<br><span class="small" id="totDet"></span></span><b id="tot">—</b></div>
+    <div class="tot"><span><span id="totLab">Il tuo ordine</span><br><span class="small" id="totDet"></span></span><b id="tot">—</b></div>
+    <p id="grpNote" hidden style="margin:12px 0 0;padding:12px 14px;border-radius:8px;background:light-dark(#fff4e3,#3a2716)"></p>
     <p class="small" id="limNote" hidden style="margin:8px 0 0">Il costo dei limoni e della spedizione ti verrà comunicato a parte.</p>
   </div>
   <div class="card">
@@ -216,7 +217,7 @@ select:focus{border:2px solid var(--or)}
   <div class="card end" style="border-top:10px solid var(--or)">
     <h2 style="font-size:30px">Arance Umana 2027</h2>
     <p class="ok" style="margin-top:12px">La tua prenotazione è stata registrata.</p>
-    <p>Ricordati di fare il bonifico con la causale indicata.</p>
+    <p id="doneMsg">Ricordati di fare il bonifico con la causale indicata.</p>
     <button type="button" class="cp" id="again">Invia un'altra risposta</button>
   </div>
 </div>
@@ -269,8 +270,8 @@ function loadPunti(){
   fetch(CSV_PUNTI+(CSV_PUNTI.includes('?')?'&':'?')+'t='+Date.now(),{signal:ctl.signal}).then(r=>r.text()).then(txt=>{
     clearTimeout(tm);const seen=new Set(punti.map(p=>p.n.toLowerCase()));
     parseCSV(txt).forEach(r=>{const n=(r[0]||'').trim();if(!n||n.startsWith('#')||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
-      const [_,via,citta,cap,prov,ref,tel]=r.map(x=>(x||'').trim());
-      punti.push({n,city:citta,addr:[via,[cap,citta].filter(Boolean).join(' ')+(prov?' ('+prov.toUpperCase()+')':'')].filter(Boolean).join(', '),ref,tel})});
+      const [_,via,citta,cap,prov,ref,tel,tot]=r.map(x=>(x||'').trim());
+      punti.push({n,city:citta,addr:[via,[cap,citta].filter(Boolean).join(' ')+(prov?' ('+prov.toUpperCase()+')':'')].filter(Boolean).join(', '),ref,tel,tot:/^\d+$/.test(tot)?+tot:null})});
     m.textContent=punti.length?'Un punto di raccolta appena creato può impiegare qualche minuto a comparire.':'Nessun punto di raccolta per ora: puoi crearne uno nuovo.';
     renderPunti();
   }).catch(()=>{clearTimeout(tm);m.textContent='Non riesco a caricare tutti i punti di raccolta. Ricarica la pagina tra poco.';renderPunti()});
@@ -296,9 +297,27 @@ loadPunti();
 function price(n){return n>=6?31:n>=2?33:36}
 function fillSummary(){
   $('#causale').textContent='Ordine arance di '+$('#nome').value.trim();
-  const v=$('#scatole').value,n=parseInt(v,10);
-  if(!n){$('#tot').textContent='da concordare';$('#totDet').textContent='7 o più scatole'}
-  else{const p=price(n);$('#tot').textContent=(n*p)+' €';$('#totDet').textContent=n+(n===1?' scatola':' scatole')+' × '+p+' €'}
+  const v=$('#scatole').value,n=parseInt(v,10),br=branch(),grp=br==='esistente'||br==='nuovo';
+  const gn=$('#grpNote');
+  const fascia=p=>p===31?'6 scatole o più: 31 € a scatola':p===33?'da 2 a 5 scatole: 33 € a scatola':'1 scatola: 36 €';
+  const riep='La settimana prima della spedizione, quando gli ordini si chiudono, ti manderemo una mail di riepilogo con l\'importo definitivo da pagare, calcolato sulle tue scatole e sulla fascia di prezzo raggiunta dal gruppo, insieme alle coordinate per il bonifico.';
+  $('#totLab').textContent=grp?'Totale stimato':'Il tuo ordine';
+  gn.hidden=!grp;
+  if(!n){$('#tot').textContent='da concordare';$('#totDet').textContent='7 o più scatole';if(grp)gn.textContent=riep;}
+  else{
+    let p=price(n),txt='';
+    if(br==='esistente'){
+      const pt=punti.find(x=>x.n===$('#punti').value);
+      if(pt&&pt.tot!=null){const g=pt.tot+n;p=price(g);txt=`Attualmente, con il tuo ordine, il punto di raccolta "${pt.n}" ha ${g} scatole complessive, che corrispondono alla fascia di prezzo ${fascia(p)}.`+(p>31?' Se altre persone si uniranno, il prezzo potrà scendere per tutti.':'')}
+      else txt='Il prezzo a scatola dipende dal numero complessivo di scatole del punto di raccolta.';
+    }else if(br==='nuovo'){
+      txt=`Attualmente il tuo punto di raccolta ha ${n} ${n===1?'scatola':'scatole'}, che corrispondono alla fascia di prezzo ${fascia(p)}.`+(p>31?' Se altre persone si uniranno, il prezzo potrà scendere per tutti.':'');
+    }
+    if(grp)gn.innerHTML='';
+    if(grp){const a=document.createElement('span');a.textContent=txt;const b=document.createElement('span');b.textContent=riep;gn.append(a,document.createElement('br'),document.createElement('br'),b)}
+    $('#tot').textContent=(n*p)+' €';$('#totDet').textContent=n+(n===1?' scatola':' scatole')+' × '+p+' €';
+  }
+  $('#doneMsg').textContent=grp?'Riceverai la mail di riepilogo con l\'importo definitivo e le coordinate per il bonifico la settimana prima della spedizione.':'Ricordati di fare il bonifico con la causale indicata.';
   $('#limNote').hidden=false;
 }
 
