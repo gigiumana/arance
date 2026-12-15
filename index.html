@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arance Umana 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fddcaa,#1e140c);--card:light-dark(#fff,#2b1f15);--ink:light-dark(#22160c,#f6e9da);--mute:light-dark(#6b5848,#bba791);--line:light-dark(#e6d6c4,#47372a);--or:#ff9800;--orInk:#1d1203;--red:light-dark(#c0261c,#ff6a5a);--blue:light-dark(#1a73e8,#8ab4f8);--ok:light-dark(#1e8e3e,#81c995)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:16px 12px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:12px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
+p{margin:0 0 10px}
+.cover{padding:0;overflow:hidden;border-top:10px solid var(--or)}
+.cover svg{display:block;width:100%;height:auto;background:light-dark(#ffe9c7,#3a2716)}
+.cover .in{padding:20px 22px 22px}
+.cover h1{font-size:clamp(30px,8vw,44px);font-weight:800;margin-bottom:14px}
+.cover h3{font-size:17px;margin:16px 0 6px}
+.cover ul{margin:0 0 10px;padding-left:20px}
+.req{color:var(--red);font-size:14px;margin-top:12px}
+.sec{background:var(--or);color:var(--orInk);border-radius:10px 10px 0 0;padding:16px 22px;font-size:20px;font-weight:700;margin-top:4px}
+.sec+.card{border-top-left-radius:0;border-top-right-radius:0}
+.q label.l,.q .lab{display:block;font-size:17px;margin-bottom:4px}
+.help{color:var(--mute);font-size:15px;margin:0 0 10px}
+.desc ul{margin:4px 0 10px;padding-left:20px}
+.star{color:var(--red);white-space:nowrap}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:44px;margin-top:6px}
+select{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--card)}
+textarea{resize:vertical;min-height:60px}
+input:focus,select:focus,textarea:focus{outline:none;border-bottom:2px solid var(--or)}
+select:focus{border:2px solid var(--or)}
+.opt{display:flex;align-items:center;gap:14px;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:17px;margin-top:10px}
+.opt input{width:22px;height:22px;accent-color:var(--or);flex:none}
+.opt:has(input:checked){border-color:var(--or);background:light-dark(#fff4e3,#3a2716)}
+.q.bad{border-color:var(--red)}
+.err{display:none;color:var(--red);font-size:14px;margin-top:8px}
+.q.bad .err{display:block}
+.step{display:none}.step.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row dt{flex:0 0 100%;font-size:13px;color:var(--mute);font-weight:700}
+.row dd{margin:0;flex:1 1 220px;font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.cp{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--or);background:transparent;color:var(--ink);font:700 15px "Nunito Sans",sans-serif;cursor:pointer}
+.cp.done{background:var(--or);color:var(--orInk)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:4px}
+.tot b{font-family:Fraunces,serif;font-size:28px;white-space:nowrap;text-align:right}
+.small{font-size:14px;color:var(--mute)}
+.end{text-align:center}.end .big{font-size:56px;line-height:1}
+.ok{color:var(--ok);font-weight:700}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;width:100%}
+.btn{min-height:48px;padding:0 24px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:#d84315;font:700 16px "Nunito Sans",sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.btn.primary{background:#e64a19;color:#fff;border-color:#e64a19}
+.btn:focus-visible,.link:focus-visible,.cp:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.link{margin-left:auto;background:none;border:0;color:#d84315;font:700 16px "Nunito Sans",sans-serif;cursor:pointer;min-height:44px}
+.bar{flex:1 1 160px;height:10px;border-radius:5px;background:light-dark(#5f6368,#5a4a3d);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#1a73e8;border-radius:5px;transition:width .3s}
+.bar.full i{background:#34a853}
+.pg{font-size:16px;white-space:nowrap}
+.status{width:100%;color:var(--red);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="card cover" id="cover">
+  <svg viewBox="0 0 600 200" role="img" aria-label="Arancia rossa tagliata a metà">
+    <defs>
+      <radialGradient id="pulp"><stop offset="0" stop-color="#ffb199"/><stop offset=".55" stop-color="#d8322a"/><stop offset="1" stop-color="#8f1414"/></radialGradient>
+      <radialGradient id="peel" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffb84d"/><stop offset="1" stop-color="#e36a00"/></radialGradient>
+      <path id="seg" d="M0 0 L-16 -70 A72 72 0 0 1 16 -70 Z" fill="url(#pulp)"/>
+    </defs>
+    <ellipse cx="300" cy="182" rx="200" ry="12" fill="#000" opacity=".12"/>
+    <circle cx="400" cy="104" r="72" fill="url(#peel)"/>
+    <circle cx="380" cy="82" r="14" fill="#fff" opacity=".22"/>
+    <path d="M402 34 q24 -26 56 -14 q-22 26 -56 14z" fill="#3f8a3a"/>
+    <g transform="translate(228 106)"><circle r="82" fill="url(#peel)"/><circle r="74" fill="#fff4e0"/><g id="segs"></g><circle r="7" fill="#fff4e0"/></g>
+  </svg>
+  <div class="in">
+    <h1>Arance Umana 2027</h1>
+    <p>Ciao! 🍊<br>Torna la stagione delle arance rosse di Sicilia!<br>Anche quest'anno puoi prenotare le tue arance Tarocco, dolci e succose, perfette sia da mangiare che da spremere.</p>
+    <h3>📦 Confezioni e prezzi</h3>
+    <p style="margin-bottom:4px">Le arance vengono spedite in scatole da 15 kg, con i seguenti prezzi:</p>
+    <ul><li>1 scatola: 36 €</li><li>Da 2 a 5 scatole: 33 € a scatola</li><li>Da 6 scatole in poi: 31 € a scatola</li></ul>
+    <h3>🚚 Risparmia con i punti di raccolta!</h3>
+    <p style="margin-bottom:4px">Più scatole vengono spedite insieme verso un unico indirizzo, più conveniente può diventare il costo di trasporto al kg. Per questo puoi scegliere di:</p>
+    <ul><li>Ricevere le arance direttamente a casa.</li><li>Unirti a un punto di raccolta già esistente.</li><li>Creare un nuovo punto di raccolta, permettendo anche ad altre persone di unirsi.</li></ul>
+    <p>📅 Consegna prevista: indicativamente dalla seconda/terza settimana di gennaio 2027.</p>
+    <p>Compila il modulo per prenotare le tue arance e scegliere la modalità di consegna che preferisci!</p>
+    <div class="req">* Indica una domanda obbligatoria</div>
+  </div>
+</div>
+
+<form id="f" novalidate>
+
+<div class="step" data-step="chi">
+  <div class="sec">Chi sei?</div>
+  <div class="card q" data-req><label class="l" for="nome">Cognome e Nome <span class="star">*</span></label><input id="nome" name="entry.1521069165" type="text" autocomplete="name" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
+  <div class="card q" data-kind="tel"><label class="l" for="tel">Numero di cellulare</label><input id="tel" name="entry.2052121131" type="tel" autocomplete="tel" placeholder="La tua risposta"><div class="err">Inserisci un numero di telefono valido</div></div>
+  <div class="card q" data-req data-kind="email"><label class="l" for="email">Email <span class="star">*</span></label><p class="help">Qui riceverai il riepilogo dell'ordine.</p><input id="email" name="emailAddress" type="email" autocomplete="email" placeholder="La tua email"><div class="err">Inserisci un indirizzo email valido</div></div>
+</div>
+
+<div class="step" data-step="ordine">
+  <div class="sec">Cosa desideri ordinare?</div>
+  <div class="card q" data-req>
+    <label class="l" for="scatole">Scatole di arance tarocco (15kg) <span class="star">*</span></label>
+    <p class="help">Ogni scatola contiene 15 kg di arance tarocco, rosse, ideali sia da tavola che da spremuta.</p>
+    <select id="scatole" name="entry.1689416043"><option value="">Scegli</option></select>
+    <div class="err">Questa è una domanda obbligatoria</div>
+  </div>
+  <div class="card q" data-kind="num"><label class="l" for="limoni">Limoni (kg)</label><input id="limoni" name="entry.666073844" type="text" inputmode="decimal" placeholder="La tua risposta"><div class="err">Inserisci un numero</div></div>
+</div>
+
+<div class="step" data-step="scelta">
+  <div class="sec">Scelta punto di raccolta</div>
+  <div class="card desc">
+    <p><b>🚚 Spedire insieme conviene!</b><br>Il costo del trasporto dipende anche dal peso complessivo della spedizione: raggruppando più scatole in un unico indirizzo, è possibile ottenere un costo di spedizione al kg più conveniente.</p>
+    <p>Per questo abbiamo organizzato un sistema di punti di raccolta. Un punto di raccolta è un indirizzo presso il quale vengono consegnate le scatole ordinate da più persone.</p>
+    <p style="margin-bottom:0"><b>Come funziona?</b></p>
+    <ul><li>Una persona mette a disposizione un indirizzo come punto di raccolta.</li><li>Altre persone possono unirsi a quel punto, indicando quante scatole desiderano ordinare.</li><li>Tutte le scatole vengono spedite insieme all'indirizzo scelto.</li><li>Ogni partecipante ritira le proprie scatole presso il punto di raccolta.</li></ul>
+    <p>Il vantaggio? Concentrando più scatole in un'unica spedizione, possiamo ridurre i costi di trasporto e rendere l'acquisto più conveniente per tutti!</p>
+    <p style="margin:0">Se preferisci, puoi comunque ricevere le arance direttamente a casa tua.</p>
+  </div>
+  <div class="card q" data-req data-kind="radio">
+    <span class="lab">Come preferisci ricevere le tue arance? <span class="star">*</span></span>
+    <label class="opt"><input type="radio" name="entry.2055721159" value="Spedizione a domicilio" data-go="casa"><span>Spedizione a domicilio</span></label>
+    <label class="opt"><input type="radio" name="entry.2055721159" value="Mi unisco a un punto di raccolta esistente" data-go="esistente"><span>Mi unisco a un punto di raccolta esistente</span></label>
+    <label class="opt"><input type="radio" name="entry.2055721159" value="Creo un nuovo punto di raccolta, al quale potranno unirsi altre persone" data-go="nuovo"><span>Creo un nuovo punto di raccolta, al quale potranno unirsi altre persone</span></label>
+    <div class="err">Questa è una domanda obbligatoria</div>
+  </div>
+</div>
+
+<div class="step" data-step="esistente">
+  <div class="sec">Selezione punto di raccolta</div>
+  <div class="card q" data-req data-kind="radio">
+    <span class="lab">Centro di raccolta <span class="star">*</span></span>
+    <div id="punti"></div>
+    <div class="err">Scegli un punto di raccolta</div>
+  </div>
+</div>
+
+<div class="step" data-step="casa">
+  <div class="sec">Indirizzo di consegna</div>
+  <div class="card"><p style="margin:0">Inserisci l'indirizzo completo presso il quale desideri ricevere le tue arance</p></div>
+  <div class="card q" data-req><label class="l" for="via">Via <span class="star">*</span></label><input id="via" name="entry.1063577591" type="text" autocomplete="street-address" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
+  <div class="card q" data-req><label class="l" for="citta">Città <span class="star">*</span></label><input id="citta" name="entry.476888496" type="text" autocomplete="address-level2" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
+  <div class="card q" data-req data-kind="cap"><label class="l" for="cap">CAP <span class="star">*</span></label><input id="cap" name="entry.106383326" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="La tua risposta"><div class="err">Il CAP ha 5 cifre</div></div>
+  <div class="card q" data-req data-kind="prov"><label class="l" for="prov">Provincia (es MI) <span class="star">*</span></label><input id="prov" name="entry.1888325677" type="text" maxlength="2" autocapitalize="characters" placeholder="La tua risposta"><div class="err">Inserisci la sigla di 2 lettere</div></div>
+  <div class="card q"><label class="l" for="citofono">Citofono</label><input id="citofono" name="entry.1994804880" type="text" placeholder="La tua risposta"></div>
+  <div class="card q"><label class="l" for="note">Note per il corriere</label><textarea id="note" name="entry.97637310" rows="2" placeholder="La tua risposta"></textarea></div>
+  <div class="card q" data-req data-kind="cf"><label class="l" for="cf">Codice fiscale per la fatturazione <span class="star">*</span></label><input id="cf" name="entry.19167939" type="text" maxlength="16" autocapitalize="characters" placeholder="La tua risposta"><div class="err">Il codice fiscale ha 16 caratteri</div></div>
+</div>
+
+<div class="step" data-step="nuovo">
+  <div class="sec">Crea un nuovo punto di raccolta</div>
+  <div class="card desc">
+    <p>Grazie per aver scelto di organizzare un punto di raccolta! 🍊<br>Mettendo a disposizione un indirizzo, permetterai anche ad altre persone di unirsi alla spedizione, contribuendo a ridurre i costi di trasporto.</p>
+    <p style="margin-bottom:0"><b>Cosa significa diventare referente di un punto di raccolta?</b></p>
+    <ul><li>Mettere a disposizione un indirizzo per ricevere le scatole.</li><li>Consentire ad altre persone di aderire al proprio punto di raccolta.</li><li>Ricevere la spedizione contenente le scatole dei partecipanti.</li><li>Concordare con gli altri partecipanti il ritiro delle rispettive scatole.</li></ul>
+    <p style="margin:0">Il nome e il numero di telefono del referente potranno essere condivisi con le persone che aderiranno al punto di raccolta, esclusivamente per organizzare la consegna e il ritiro.</p>
+  </div>
+  <div class="card q" data-req><label class="l" for="gNome">Nome gruppo <span class="star">*</span></label><input id="gNome" name="entry.236804657" type="text" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
+  <div class="card q" data-req><label class="l" for="gVia">Via <span class="star">*</span></label><input id="gVia" name="entry.587900967" type="text" autocomplete="street-address" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
+  <div class="card q" data-req><label class="l" for="gCitta">Città <span class="star">*</span></label><input id="gCitta" name="entry.387498232" type="text" autocomplete="address-level2" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
+  <div class="card q" data-req data-kind="cap"><label class="l" for="gCap">CAP <span class="star">*</span></label><input id="gCap" name="entry.1049466449" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="La tua risposta"><div class="err">Il CAP ha 5 cifre</div></div>
+  <div class="card q" data-req data-kind="prov"><label class="l" for="gProv">Provincia (es MI) <span class="star">*</span></label><input id="gProv" name="entry.950854686" type="text" maxlength="2" autocapitalize="characters" placeholder="La tua risposta"><div class="err">Inserisci la sigla di 2 lettere</div></div>
+  <div class="card q"><label class="l" for="gCitofono">Citofono</label><input id="gCitofono" name="entry.42521616" type="text" placeholder="La tua risposta"></div>
+  <div class="card q"><label class="l" for="gNote">Note per il corriere</label><textarea id="gNote" name="entry.1159988346" rows="2" placeholder="La tua risposta"></textarea></div>
+  <div class="card q" data-req data-kind="cf"><label class="l" for="gCf">Codice fiscale per la fatturazione <span class="star">*</span></label><input id="gCf" name="entry.1943644316" type="text" maxlength="16" autocapitalize="characters" placeholder="La tua risposta"><div class="err">Il codice fiscale ha 16 caratteri</div></div>
+  <div class="card q" data-req data-kind="radio">
+    <span class="lab">Confermi di essere disponibile a ricevere le scatole degli altri partecipanti e a concordarne il ritiro? <span class="star">*</span></span>
+    <label class="opt"><input type="radio" name="entry.2021943140" value="Sì"><span>Sì</span></label>
+    <div class="err">Questa è una domanda obbligatoria</div>
+  </div>
+</div>
+
+<div class="step" data-step="conferma">
+  <div class="sec">CONFERMA LA TUA PRENOTAZIONE PREMENDO INVIA QUI SOTTO!</div>
+  <div class="card">
+    <p>Ci siamo quasi! 🍊<br>Per completare la prenotazione, premi il pulsante <b>Invia</b> in fondo alla pagina.</p>
+    <p style="margin:0">Riceverai un'email di riepilogo con le informazioni relative al tuo ordine e le coordinate per effettuare il pagamento.</p>
+  </div>
+  <div class="card">
+    <div class="tot"><span>Il tuo ordine<br><span class="small" id="totDet"></span></span><b id="tot">—</b></div>
+    <p class="small" id="limNote" hidden style="margin:8px 0 0">Il costo dei limoni e della spedizione ti verrà comunicato a parte.</p>
+  </div>
+  <div class="card">
+    <p style="margin:0 0 4px"><b>Coordinate bancarie</b></p>
+    <dl style="margin:0">
+      <div class="row"><dt>Intestatario</dt><dd id="intest">Michele Umana</dd><button type="button" class="cp" data-copy="intest">Copia intestatario</button></div>
+      <div class="row"><dt>IBAN</dt><dd id="iban">IT76 Y030 6234 2100 0000 1920 071</dd><button type="button" class="cp" data-copy="iban">Copia IBAN</button></div>
+      <div class="row" style="border:0"><dt>Causale</dt><dd id="causale">Ordine arance di …</dd><button type="button" class="cp" data-copy="causale">Copia causale</button></div>
+    </dl>
+  </div>
+  <div class="card end"><p>Grazie per aver scelto le nostre arance di Sicilia!</p><p style="margin:0">ci si vede in giro...</p><div class="big" aria-hidden="true">🍊</div></div>
+</div>
+
+<div class="step" data-step="inviato">
+  <div class="card end" style="border-top:10px solid var(--or)">
+    <h2 style="font-size:30px">Arance Umana 2027</h2>
+    <p class="ok" style="margin-top:12px">La tua prenotazione è stata registrata.</p>
+    <p>Ricordati di fare il bonifico con la causale indicata.</p>
+    <button type="button" class="cp" id="again">Invia un'altra risposta</button>
+  </div>
+</div>
+
+<div class="nav" id="nav">
+  <div class="btns">
+    <button type="button" class="btn" id="back">Indietro</button>
+    <button type="button" class="btn" id="next">Avanti</button>
+    <button type="button" class="link" id="reset">Cancella modulo</button>
+  </div>
+  <div class="bar" id="bar"><i></i></div><span class="pg" id="pg"></span>
+  <div class="status" id="status" role="status"></div>
+</div>
+</form>
+</div>
+
+<script>
+{
+// ===== CONFIGURAZIONE =====
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSf67LM9PJGMEp40Y2pW6IkgjFx-5v9G6VfKJEMmDGlmXAm1Rg/formResponse';
+// Punti di raccolta esistenti: devono essere IDENTICI alle opzioni della domanda "Centro di raccolta" del Form
+const PUNTI=['HITACHI'];
+// ===========================
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$('#segs').innerHTML=Array.from({length:10},(_,i)=>`<use href="#seg" transform="rotate(${i*36})"/>`).join('');
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#punti').innerHTML=PUNTI.map(p=>`<label class="opt"><input type="radio" name="entry.994818425" value="${esc(p)}"><span>${esc(p)}</span></label>`).join('');
+const SC=['1','2','3','4','5','6','per 7+ scrivimi in privato per ulteriori sconti'];
+$('#scatole').insertAdjacentHTML('beforeend',SC.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(''));
+
+// pagine del Form (indice usato in pageHistory)
+const IDX={intro:0,chi:1,ordine:2,scelta:3,esistente:4,casa:5,nuovo:6,conferma:7};
+let hist=['intro'];
+const cur=()=>hist[hist.length-1];
+const branch=()=>$('input[name="entry.2055721159"]:checked')?.dataset.go||'';
+function nextOf(s){return {intro:'chi',chi:'ordine',ordine:'scelta',scelta:branch(),esistente:'conferma',casa:'conferma',nuovo:'conferma',conferma:null}[s]}
+
+const KEY='arance2027-v2';
+const fields=()=>$$('#f [name]');
+function save(){try{const o={};fields().forEach(el=>{if(el.type==='radio'){if(el.checked)o[el.name]=el.value}else o[el.name]=el.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');fields().forEach(el=>{const v=o[el.name];if(v==null)return;if(el.type==='radio')el.checked=el.value===v;else el.value=v})}catch(e){}}
+load();
+
+function price(n){return n>=6?31:n>=2?33:36}
+function fillSummary(){
+  $('#causale').textContent='Ordine arance di '+$('#nome').value.trim();
+  const v=$('#scatole').value,n=parseInt(v,10);
+  if(!n){$('#tot').textContent='da concordare';$('#totDet').textContent='7 o più scatole'}
+  else{const p=price(n);$('#tot').textContent=(n*p)+' €';$('#totDet').textContent=n+(n===1?' scatola':' scatole')+' × '+p+' €'}
+  $('#limNote').hidden=false;
+}
+
+function valid(q){
+  const k=q.dataset.kind,req=q.hasAttribute('data-req');
+  if(k==='radio')return !req||!!q.querySelector('input:checked');
+  const el=q.querySelector('input,select,textarea');if(!el)return true;
+  const v=el.value.trim();
+  if(req&&!v)return false;
+  if(!v)return true;
+  if(k==='email')return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if(k==='tel')return /^[+\d][\d\s./-]{5,}$/.test(v);
+  if(k==='cap')return /^\d{5}$/.test(v);
+  if(k==='prov')return /^[A-Za-z]{2}$/.test(v);
+  if(k==='cf')return /^[A-Za-z0-9]{16}$/.test(v.replace(/\s/g,''))||/^\d{11}$/.test(v);
+  if(k==='num')return /^\d+([.,]\d+)?$/.test(v);
+  return true;
+}
+function checkStep(){
+  const box=$(`.step[data-step="${cur()}"]`);if(!box)return true;
+  let first=null;
+  box.querySelectorAll('.q').forEach(q=>{const ok=valid(q);q.classList.toggle('bad',!ok);if(!ok&&!first)first=q});
+  if(first){first.scrollIntoView({behavior:'smooth',block:'center'});first.querySelector('input,select,textarea')?.focus({preventScroll:true})}
+  return !first;
+}
+function pageNum(){const s=cur();return s==='intro'?1:s==='chi'?2:s==='ordine'?3:s==='scelta'?4:s==='conferma'?6:5}
+function show(){
+  const s=cur();
+  $('#cover').style.display=s==='intro'?'':'none';
+  $$('.step').forEach(x=>x.classList.toggle('on',x.dataset.step===s));
+  $('#nav').style.display=s==='inviato'?'none':'';
+  $('#back').style.display=s==='intro'?'none':'';
+  $('#next').textContent=s==='conferma'?'Invia':'Avanti';
+  $('#next').classList.toggle('primary',s==='conferma');
+  const n=pageNum();$('#pg').textContent='Pagina '+n+' di 6';
+  $('#bar i').style.width=(n/6*100)+'%';$('#bar').classList.toggle('full',n===6);
+  $('#status').textContent='';
+  if(s==='conferma')fillSummary();
+  window.scrollTo({top:0});
+}
+
+async function send(){
+  const keep=new Set(hist);
+  const fd=new URLSearchParams();
+  fields().forEach(el=>{
+    const st=el.closest('.step')?.dataset.step;
+    if(!keep.has(st))return;
+    if(el.type==='radio'&&!el.checked)return;
+    let v=el.value.trim();
+    if(/prov|Prov/.test(el.id))v=v.toUpperCase();
+    if(/^g?[cC]f$/.test(el.id))v=v.toUpperCase().replace(/\s/g,'');
+    if(v)fd.append(el.name,v);
+  });
+  fd.append('pageHistory',hist.map(h=>IDX[h]).join(','));
+  const btn=$('#next');btn.disabled=true;btn.textContent='Invio…';
+  try{
+    await fetch(FORM,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()});
+    try{localStorage.removeItem(KEY)}catch(e){}
+    hist.push('inviato');show();
+  }catch(e){
+    $('#status').textContent="Non è stato possibile inviare la prenotazione. Controlla la connessione e riprova.";
+  }finally{btn.disabled=false;if(cur()==='conferma')btn.textContent='Invia'}
+}
+function clearAll(){fields().forEach(el=>{if(el.type==='radio')el.checked=false;else el.value=''});$$('.q').forEach(q=>q.classList.remove('bad'));try{localStorage.removeItem(KEY)}catch(e){}hist=['intro'];show()}
+
+$('#next').addEventListener('click',()=>{
+  if(!checkStep())return;
+  save();
+  if(cur()==='conferma'){send();return}
+  const n=nextOf(cur());if(n){hist.push(n);show()}
+});
+$('#back').addEventListener('click',()=>{if(hist.length>1){hist.pop();show()}});
+$('#reset').addEventListener('click',()=>{
+  const b=$('#reset');
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Sicuro? Tocca di nuovo';setTimeout(()=>{b.dataset.arm='';b.textContent='Cancella modulo'},3000);return}
+  b.dataset.arm='';b.textContent='Cancella modulo';clearAll();
+});
+$('#again').addEventListener('click',clearAll);
+$$('#f input,#f select,#f textarea').forEach(el=>el.addEventListener('input',()=>{el.closest('.q')?.classList.remove('bad');save()}));
+$$('#f input[type=radio]').forEach(el=>el.addEventListener('change',()=>{el.closest('.q')?.classList.remove('bad');save()}));
+$$('.cp[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const id=b.dataset.copy;let t=$('#'+id).textContent.trim();if(id==='iban')t=t.replace(/\s/g,'');
+  const lab=b.textContent;
+  try{await navigator.clipboard.writeText(t);b.textContent='Copiato ✓'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('#'+id));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selezionato: copia'}
+  b.classList.add('done');setTimeout(()=>{b.textContent=lab;b.classList.remove('done')},1800);
+}));
+$('#f').addEventListener('submit',e=>e.preventDefault());
+show();
+}
+</script>
+</body>
+</html>
