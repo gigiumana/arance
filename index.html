@@ -50,6 +50,8 @@ select:focus{border:2px solid var(--or)}
 .small{font-size:14px;color:var(--mute)}
 .end{text-align:center}.end .big{font-size:56px;line-height:1}
 .ok{color:var(--ok);font-weight:700}
+.opt small{display:block;color:var(--mute);font-size:14px}
+.info{border-left:6px solid var(--or)}.info dl{margin:0}.info dt{font-size:13px;color:var(--mute);font-weight:700;margin-top:10px}.info dd{margin:0;font-size:17px;font-weight:600;overflow-wrap:anywhere}.info a{color:var(--blue)}
 .nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;width:100%}
 .btn{min-height:48px;padding:0 24px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:#d84315;font:700 16px "Nunito Sans",sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15)}
@@ -136,10 +138,20 @@ select:focus{border:2px solid var(--or)}
 
 <div class="step" data-step="esistente">
   <div class="sec">Selezione punto di raccolta</div>
-  <div class="card q" data-req data-kind="radio">
-    <span class="lab">Centro di raccolta <span class="star">*</span></span>
-    <div id="punti"></div>
+  <div class="card q" data-req>
+    <label class="l" for="punti">Centro di raccolta <span class="star">*</span></label>
+    <p class="help" id="puntiMsg">Caricamento punti di raccolta…</p>
+    <select id="punti" name="entry.994818425"><option value="">Scegli</option></select>
     <div class="err">Scegli un punto di raccolta</div>
+  </div>
+  <div class="card info" id="pInfo" hidden>
+    <p style="margin:0 0 4px">Le tue arance arriveranno qui. Per il ritiro mettiti d'accordo con il referente.</p>
+    <dl>
+      <dt>Punto di raccolta</dt><dd id="piNome"></dd>
+      <dt>Indirizzo</dt><dd id="piAddr"></dd>
+      <dt>Referente</dt><dd id="piRef"></dd>
+      <dt>Telefono del referente</dt><dd id="piTel"></dd>
+    </dl>
   </div>
 </div>
 
@@ -163,7 +175,8 @@ select:focus{border:2px solid var(--or)}
     <ul><li>Mettere a disposizione un indirizzo per ricevere le scatole.</li><li>Consentire ad altre persone di aderire al proprio punto di raccolta.</li><li>Ricevere la spedizione contenente le scatole dei partecipanti.</li><li>Concordare con gli altri partecipanti il ritiro delle rispettive scatole.</li></ul>
     <p style="margin:0">Il nome e il numero di telefono del referente potranno essere condivisi con le persone che aderiranno al punto di raccolta, esclusivamente per organizzare la consegna e il ritiro.</p>
   </div>
-  <div class="card q" data-req><label class="l" for="gNome">Nome gruppo <span class="star">*</span></label><input id="gNome" name="entry.236804657" type="text" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
+  <div class="card q" data-req data-kind="tel"><label class="l" for="telRef">Numero di cellulare del referente <span class="star">*</span></label><p class="help">Verrà mostrato a chi si unisce al punto di raccolta.</p><input id="telRef" type="tel" autocomplete="tel" placeholder="La tua risposta"><div class="err">Inserisci un numero di telefono valido</div></div>
+  <div class="card q" data-req data-kind="gname"><label class="l" for="gNome">Nome gruppo <span class="star">*</span></label><input id="gNome" name="entry.236804657" type="text" placeholder="La tua risposta"><div class="err" id="gNomeErr">Questa è una domanda obbligatoria</div></div>
   <div class="card q" data-req><label class="l" for="gVia">Via <span class="star">*</span></label><input id="gVia" name="entry.587900967" type="text" autocomplete="street-address" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
   <div class="card q" data-req><label class="l" for="gCitta">Città <span class="star">*</span></label><input id="gCitta" name="entry.387498232" type="text" autocomplete="address-level2" placeholder="La tua risposta"><div class="err">Questa è una domanda obbligatoria</div></div>
   <div class="card q" data-req data-kind="cap"><label class="l" for="gCap">CAP <span class="star">*</span></label><input id="gCap" name="entry.1049466449" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="La tua risposta"><div class="err">Il CAP ha 5 cifre</div></div>
@@ -224,13 +237,44 @@ select:focus{border:2px solid var(--or)}
 {
 // ===== CONFIGURAZIONE =====
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLSf67LM9PJGMEp40Y2pW6IkgjFx-5v9G6VfKJEMmDGlmXAm1Rg/formResponse';
-// Punti di raccolta esistenti: devono essere IDENTICI alle opzioni della domanda "Centro di raccolta" del Form
-const PUNTI=['HITACHI'];
+// Link CSV pubblicato della scheda "Punti" del foglio risposte
+const CSV_PUNTI='https://docs.google.com/spreadsheets/d/e/2PACX-1vS3C_8EFPoWZg42xwjiAFXuNzrda8v871jGspsOc0OS-HKWKVl2rg_GtLYGFrhVy26wh0kp3OfmlgtI/pub?gid=326612409&single=true&output=csv';
+// Punti di raccolta aggiunti a mano (senza dati del referente)
+const PUNTI_FISSI=['HITACHI'];
 // ===========================
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $('#segs').innerHTML=Array.from({length:10},(_,i)=>`<use href="#seg" transform="rotate(${i*36})"/>`).join('');
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('#punti').innerHTML=PUNTI.map(p=>`<label class="opt"><input type="radio" name="entry.994818425" value="${esc(p)}"><span>${esc(p)}</span></label>`).join('');
+let punti=PUNTI_FISSI.map(n=>({n}));
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+function renderPunti(){
+  const sel=$('#punti').value||savedPunto;
+  punti.sort((a,b)=>a.n.localeCompare(b.n,'it'));
+  $('#punti').innerHTML='<option value="">Scegli</option>'+punti.map(p=>`<option value="${esc(p.n)}">${esc(p.n)}${p.city?' – '+esc(p.city):''}</option>`).join('');
+  if(punti.some(p=>p.n===sel))$('#punti').value=sel;
+  showInfo();
+}
+$('#punti').addEventListener('change',()=>{$('#punti').closest('.q').classList.remove('bad');showInfo();save()});
+function showInfo(){
+  const v=$('#punti').value,p=punti.find(x=>x.n===v);
+  $('#pInfo').hidden=!(p&&p.addr);if(!p||!p.addr)return;
+  $('#piNome').textContent=p.n;$('#piAddr').textContent=p.addr;$('#piRef').textContent=p.ref||'—';
+  const t=$('#piTel');t.textContent='';
+  if(p.tel){const a=document.createElement('a');a.href='tel:'+p.tel.replace(/[^\d+]/g,'');a.textContent=p.tel;t.appendChild(a)}else t.textContent='—';
+}
+function loadPunti(){
+  const m=$('#puntiMsg');
+  if(!CSV_PUNTI){m.textContent='';renderPunti();return}
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
+  fetch(CSV_PUNTI+(CSV_PUNTI.includes('?')?'&':'?')+'t='+Date.now(),{signal:ctl.signal}).then(r=>r.text()).then(txt=>{
+    clearTimeout(tm);const seen=new Set(punti.map(p=>p.n.toLowerCase()));
+    parseCSV(txt).forEach(r=>{const n=(r[0]||'').trim();if(!n||n.startsWith('#')||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
+      const [_,via,citta,cap,prov,ref,tel]=r.map(x=>(x||'').trim());
+      punti.push({n,city:citta,addr:[via,[cap,citta].filter(Boolean).join(' ')+(prov?' ('+prov.toUpperCase()+')':'')].filter(Boolean).join(', '),ref,tel})});
+    m.textContent=punti.length?'Un punto di raccolta appena creato può impiegare qualche minuto a comparire.':'Nessun punto di raccolta per ora: puoi crearne uno nuovo.';
+    renderPunti();
+  }).catch(()=>{clearTimeout(tm);m.textContent='Non riesco a caricare tutti i punti di raccolta. Ricarica la pagina tra poco.';renderPunti()});
+}
 const SC=['1','2','3','4','5','6','per 7+ scrivimi in privato per ulteriori sconti'];
 $('#scatole').insertAdjacentHTML('beforeend',SC.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(''));
 
@@ -245,7 +289,9 @@ const KEY='arance2027-v2';
 const fields=()=>$$('#f [name]');
 function save(){try{const o={};fields().forEach(el=>{if(el.type==='radio'){if(el.checked)o[el.name]=el.value}else o[el.name]=el.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');fields().forEach(el=>{const v=o[el.name];if(v==null)return;if(el.type==='radio')el.checked=el.value===v;else el.value=v})}catch(e){}}
+let savedPunto='';try{savedPunto=JSON.parse(localStorage.getItem(KEY)||'{}')['entry.994818425']||''}catch(e){}
 load();
+loadPunti();
 
 function price(n){return n>=6?31:n>=2?33:36}
 function fillSummary(){
@@ -263,6 +309,7 @@ function valid(q){
   const v=el.value.trim();
   if(req&&!v)return false;
   if(!v)return true;
+  if(k==='gname'){const dup=punti.some(p=>p.n.toLowerCase()===v.toLowerCase());$('#gNomeErr').textContent=dup?'Esiste già un punto di raccolta con questo nome: unisciti a quello o scegli un altro nome':'Questa è una domanda obbligatoria';return !dup}
   if(k==='email')return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   if(k==='tel')return /^[+\d][\d\s./-]{5,}$/.test(v);
   if(k==='cap')return /^\d{5}$/.test(v);
@@ -290,6 +337,7 @@ function show(){
   const n=pageNum();$('#pg').textContent='Pagina '+n+' di 6';
   $('#bar i').style.width=(n/6*100)+'%';$('#bar').classList.toggle('full',n===6);
   $('#status').textContent='';
+  if(s==='nuovo'&&!$('#telRef').value)$('#telRef').value=$('#tel').value;
   if(s==='conferma')fillSummary();
   window.scrollTo({top:0});
 }
@@ -304,6 +352,7 @@ async function send(){
     let v=el.value.trim();
     if(/prov|Prov/.test(el.id))v=v.toUpperCase();
     if(/^g?[cC]f$/.test(el.id))v=v.toUpperCase().replace(/\s/g,'');
+    if(el.id==='tel'&&keep.has('nuovo'))v=$('#telRef').value.trim();
     if(v)fd.append(el.name,v);
   });
   fd.append('pageHistory',hist.map(h=>IDX[h]).join(','));
@@ -316,7 +365,7 @@ async function send(){
     $('#status').textContent="Non è stato possibile inviare la prenotazione. Controlla la connessione e riprova.";
   }finally{btn.disabled=false;if(cur()==='conferma')btn.textContent='Invia'}
 }
-function clearAll(){fields().forEach(el=>{if(el.type==='radio')el.checked=false;else el.value=''});$$('.q').forEach(q=>q.classList.remove('bad'));try{localStorage.removeItem(KEY)}catch(e){}hist=['intro'];show()}
+function clearAll(){$('#telRef').value='';fields().forEach(el=>{if(el.type==='radio')el.checked=false;else el.value=''});$$('.q').forEach(q=>q.classList.remove('bad'));try{localStorage.removeItem(KEY)}catch(e){}hist=['intro'];show()}
 
 $('#next').addEventListener('click',()=>{
   if(!checkStep())return;
