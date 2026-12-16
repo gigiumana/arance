@@ -237,17 +237,13 @@ select:focus{border:2px solid var(--or)}
 <script>
 {
 // ===== CONFIGURAZIONE =====
-const FORM='https://docs.google.com/forms/d/e/1FAIpQLSf67LM9PJGMEp40Y2pW6IkgjFx-5v9G6VfKJEMmDGlmXAm1Rg/formResponse';
-// Link CSV pubblicato della scheda "Punti" del foglio risposte
-const CSV_PUNTI='https://docs.google.com/spreadsheets/d/e/2PACX-1vS3C_8EFPoWZg42xwjiAFXuNzrda8v871jGspsOc0OS-HKWKVl2rg_GtLYGFrhVy26wh0kp3OfmlgtI/pub?gid=326612409&single=true&output=csv';
-// Punti di raccolta aggiunti a mano (senza dati del referente)
-const PUNTI_FISSI=['HITACHI'];
+// URL dell'app web di Google Apps Script (finisce con /exec)
+const API='INCOLLA_QUI_URL_APP_WEB';
 // ===========================
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 $('#segs').innerHTML=Array.from({length:10},(_,i)=>`<use href="#seg" transform="rotate(${i*36})"/>`).join('');
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let punti=PUNTI_FISSI.map(n=>({n}));
-function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows}
+let punti=[];
 function renderPunti(){
   const sel=$('#punti').value||savedPunto;
   punti.sort((a,b)=>a.n.localeCompare(b.n,'it'));
@@ -265,16 +261,14 @@ function showInfo(){
 }
 function loadPunti(){
   const m=$('#puntiMsg');
-  if(!CSV_PUNTI){m.textContent='';renderPunti();return}
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),10000);
-  fetch(CSV_PUNTI+(CSV_PUNTI.includes('?')?'&':'?')+'t='+Date.now(),{signal:ctl.signal}).then(r=>r.text()).then(txt=>{
-    clearTimeout(tm);const seen=new Set(punti.map(p=>p.n.toLowerCase()));
-    parseCSV(txt).forEach(r=>{const n=(r[0]||'').trim();if(!n||n.startsWith('#')||seen.has(n.toLowerCase()))return;seen.add(n.toLowerCase());
-      const [_,via,citta,cap,prov,ref,tel,tot]=r.map(x=>(x||'').trim());
-      punti.push({n,city:citta,addr:[via,[cap,citta].filter(Boolean).join(' ')+(prov?' ('+prov.toUpperCase()+')':'')].filter(Boolean).join(', '),ref,tel,tot:/^\d+$/.test(tot)?+tot:null})});
-    m.textContent=punti.length?'Un punto di raccolta appena creato può impiegare qualche minuto a comparire.':'Nessun punto di raccolta per ora: puoi crearne uno nuovo.';
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+  return fetch(API+'?t='+Date.now(),{signal:ctl.signal}).then(r=>r.json()).then(d=>{
+    clearTimeout(tm);if(!d.ok)throw new Error(d.error);
+    punti=d.punti.map(p=>{const s=x=>String(x??'').trim();const via=s(p.via),citta=s(p.citta),cap=s(p.cap),prov=s(p.prov).toUpperCase();
+      return {n:s(p.n),city:citta,addr:[via,[cap,citta].filter(Boolean).join(' ')+(prov?' ('+prov+')':'')].filter(Boolean).join(', '),ref:s(p.ref),tel:s(p.tel),tot:+p.tot||0}}).filter(p=>p.n);
+    m.textContent=punti.length?'':'Nessun punto di raccolta per ora: puoi crearne uno nuovo.';
     renderPunti();
-  }).catch(()=>{clearTimeout(tm);m.textContent='Non riesco a caricare tutti i punti di raccolta. Ricarica la pagina tra poco.';renderPunti()});
+  }).catch(()=>{clearTimeout(tm);m.textContent='Non riesco a caricare i punti di raccolta. Ricarica la pagina tra poco.';renderPunti()});
 }
 const SC=['1','2','3','4','5','6','per 7+ scrivimi in privato per ulteriori sconti'];
 $('#scatole').insertAdjacentHTML('beforeend',SC.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join(''));
@@ -317,7 +311,7 @@ function fillSummary(){
     if(grp){const a=document.createElement('span');a.textContent=txt;const b=document.createElement('span');b.textContent=riep;gn.append(a,document.createElement('br'),document.createElement('br'),b)}
     $('#tot').textContent=(n*p)+' €';$('#totDet').textContent=n+(n===1?' scatola':' scatole')+' × '+p+' €';
   }
-  $('#doneMsg').textContent=grp?'Riceverai la mail di riepilogo con l\'importo definitivo e le coordinate per il bonifico la settimana prima della spedizione.':'Ricordati di fare il bonifico con la causale indicata.';
+  $('#doneMsg').textContent=grp?'Ti abbiamo mandato una mail di conferma. Riceverai la mail di riepilogo con l\'importo definitivo e le coordinate per il bonifico la settimana prima della spedizione.':'Ti abbiamo mandato una mail di conferma con le coordinate. Ricordati di fare il bonifico con la causale indicata.';
   $('#limNote').hidden=false;
 }
 
@@ -362,22 +356,19 @@ function show(){
 }
 
 async function send(){
-  const keep=new Set(hist);
-  const fd=new URLSearchParams();
-  fields().forEach(el=>{
-    const st=el.closest('.step')?.dataset.step;
-    if(!keep.has(st))return;
-    if(el.type==='radio'&&!el.checked)return;
-    let v=el.value.trim();
-    if(/prov|Prov/.test(el.id))v=v.toUpperCase();
-    if(/^g?[cC]f$/.test(el.id))v=v.toUpperCase().replace(/\s/g,'');
-    if(el.id==='tel'&&keep.has('nuovo'))v=$('#telRef').value.trim();
-    if(v)fd.append(el.name,v);
-  });
-  fd.append('pageHistory',hist.map(h=>IDX[h]).join(','));
-  const btn=$('#next');btn.disabled=true;btn.textContent='Invio…';
+  const br=branch(),v=id=>($('#'+id)?.value||'').trim();
+  const o={nome:v('nome'),tel:br==='nuovo'?v('telRef'):v('tel'),email:v('email'),scatole:v('scatole'),limoni:v('limoni'),consegna:br};
+  if(br==='casa')Object.assign(o,{via:v('via'),citta:v('citta'),cap:v('cap'),prov:v('prov'),citofono:v('citofono'),note:v('note'),cf:v('cf').replace(/\s/g,'')});
+  if(br==='esistente')o.punto=v('punti');
+  if(br==='nuovo')Object.assign(o,{punto:v('gNome'),via:v('gVia'),citta:v('gCitta'),cap:v('gCap'),prov:v('gProv'),citofono:v('gCitofono'),note:v('gNote'),cf:v('gCf').replace(/\s/g,'')});
+  const btn=$('#next');btn.disabled=true;btn.textContent='Invio…';$('#status').textContent='';
   try{
-    await fetch(FORM,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()});
+    const r=await fetch(API,{method:'POST',body:JSON.stringify(o)});
+    const d=await r.json();
+    if(!d.ok){
+      if(d.error==='dup'){await loadPunti();hist.pop();show();checkStep();return}
+      throw new Error(d.error);
+    }
     try{localStorage.removeItem(KEY)}catch(e){}
     hist.push('inviato');show();
   }catch(e){
