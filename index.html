@@ -209,7 +209,7 @@ select:focus{border:2px solid var(--or)}
       <div class="row" style="border:0"><dt>Causale</dt><dd id="causale">Ordine arance di …</dd><button type="button" class="cp" data-copy="causale">Copia causale</button></div>
     </dl>
   </div>
-  <div class="card end"><p>Grazie per aver scelto le arance Umana!</p>
+  <div class="card end"><p style="margin:0">Grazie per aver scelto le arance Umana!</p></div>
 </div>
 
 <div class="step" data-step="inviato">
@@ -311,7 +311,6 @@ function fillSummary(){
     $('#tot').textContent=(n*p)+' €';$('#totDet').textContent=n+(n===1?' scatola':' scatole')+' × '+p+' €';
   }
   $('#doneMsg').textContent=grp?'Ti abbiamo mandato una mail di conferma. Riceverai la mail di riepilogo con l\'importo definitivo e le coordinate per il bonifico la settimana prima della spedizione.':'Ti abbiamo mandato una mail di conferma con le coordinate. Ricordati di fare il bonifico con la causale indicata.';
-  $('#limNote').hidden=false;
 }
 
 function valid(q){
